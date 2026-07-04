@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>Encuesta · Full Day: Claude e IA para el trabajo · MyWorkIn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F0F4FA;
+    --ink:#0A1F44;
+    --accent:#1B6FE8;
+    --accent-dark:#155ac0;
+    --card:#FFFFFF;
+    --muted:#5b6b86;
+    --border:#d7e0ee;
+    --error:#e2445c;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.5;
+    padding:22px 16px 48px;
+  }
+  .wrap{max-width:520px;margin:0 auto;}
+
+  /* Header */
+  .header{text-align:center;margin-bottom:22px;}
+  .brand{
+    display:inline-block;font-weight:700;font-size:13px;letter-spacing:.06em;
+    color:var(--accent);text-transform:uppercase;
+    border:1.5px solid var(--accent);border-radius:999px;padding:5px 14px;margin-bottom:14px;
+  }
+  .header h1{font-size:22px;font-weight:600;margin:0 0 6px;line-height:1.25;}
+  .header p{font-size:14px;color:var(--muted);margin:0;}
+
+  form{display:flex;flex-direction:column;gap:16px;}
+  .card{
+    background:var(--card);border:1.5px solid var(--border);border-radius:16px;
+    padding:18px 16px;box-shadow:0 1px 3px rgba(10,31,68,.05);transition:border-color .15s ease;
+  }
+  .q-label{font-weight:600;font-size:15px;margin:0 0 4px;line-height:1.4;}
+  .req{color:var(--accent);}
+  .opt{color:var(--muted);font-weight:400;font-size:12.5px;}
+  .q-help{font-size:12.5px;color:var(--muted);margin:0 0 14px;}
+
+  /* Scales */
+  .scale{display:flex;gap:8px;}
+  .scale button{
+    flex:1 1 0;min-width:0;height:50px;border:1.5px solid var(--border);
+    background:#fff;color:var(--ink);border-radius:12px;font-family:inherit;
+    font-weight:600;font-size:17px;cursor:pointer;transition:all .12s ease;
+  }
+  .scale.nps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;}
+  .scale.nps button{height:46px;font-size:15px;}
+  .scale button:active{transform:scale(.95);}
+  .scale button.sel{
+    background:var(--accent);border-color:var(--accent);color:#fff;
+    box-shadow:0 4px 12px rgba(27,111,232,.30);
+  }
+  .ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:10px;}
+
+  /* Chips (multi-select) */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chips button{
+    border:1.5px solid var(--border);background:#fff;color:var(--ink);
+    border-radius:999px;padding:11px 15px;font-family:inherit;font-weight:500;
+    font-size:13.5px;cursor:pointer;transition:all .12s ease;line-height:1;
+  }
+  .chips button:active{transform:scale(.97);}
+  .chips button.sel{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+  /* Text inputs */
+  input[type=text],input[type=email],textarea{
+    width:100%;border:1.5px solid var(--border);border-radius:12px;
+    padding:13px 14px;font-family:inherit;font-size:15px;color:var(--ink);
+    background:#fff;outline:none;transition:border-color .12s ease;
+  }
+  input::placeholder,textarea::placeholder{color:#9aa7bd;}
+  input:focus,textarea:focus{border-color:var(--accent);}
+  textarea{resize:vertical;min-height:96px;}
+
+  /* Validation */
+  .err-msg{color:var(--error);font-size:12.5px;margin-top:10px;display:none;}
+  .card.invalid{border-color:var(--error);}
+  .card.invalid .err-msg{display:block;}
+
+  /* Submit */
+  .submit{
+    background:var(--accent);color:#fff;border:none;border-radius:14px;
+    padding:17px;font-family:inherit;font-weight:600;font-size:16.5px;cursor:pointer;
+    box-shadow:0 6px 16px rgba(27,111,232,.32);transition:background .12s ease,transform .12s ease;
+  }
+  .submit:active{transform:scale(.99);}
+  .submit:disabled{background:#9db8e6;box-shadow:none;cursor:default;}
+  .form-error{color:var(--error);font-size:13px;text-align:center;display:none;margin-top:2px;}
+  .foot{text-align:center;font-size:11.5px;color:var(--muted);margin-top:2px;}
+
+  /* Thank-you screen */
+  .thanks{display:none;text-align:center;padding:56px 20px;}
+  .thanks.show{display:block;animation:fade .4s ease;}
+  .thanks .emoji{font-size:56px;line-height:1;margin-bottom:16px;}
+  .thanks h2{font-size:25px;font-weight:700;margin:0 0 10px;}
+  .thanks p{font-size:15px;color:var(--muted);margin:0;max-width:340px;margin:0 auto;}
+  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  @media(max-width:360px){
+    .header h1{font-size:20px;}
+    .scale button{font-size:15px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== FORM ===== -->
+  <div id="formView">
+    <div class="header">
+      <div class="brand">MyWorkIn</div>
+      <h1>Full Day: Claude e IA para el trabajo</h1>
+      <p>Cuéntanos qué te pareció. Te toma menos de 1 minuto.</p>
+    </div>
+
+    <form id="survey" novalidate>
+
+      <!-- Q1 · Satisfacción 1-5 -->
+      <div class="card" id="q1">
+        <p class="q-label">1. ¿Qué tan satisfecho quedaste con la masterclass? <span class="req">*</span></p>
+        <div class="scale" id="satisfaccion" data-value="">
+          <button type="button" data-val="1">1</button>
+          <button type="button" data-val="2">2</button>
+          <button type="button" data-val="3">3</button>
+          <button type="button" data-val="4">4</button>
+          <button type="button" data-val="5">5</button>
+        </div>
+        <div class="ends"><span>Nada satisfecho</span><span>Muy satisfecho</span></div>
+        <div class="err-msg">Selecciona una opción del 1 al 5.</div>
+      </div>
+
+      <!-- Q2 · NPS 0-10 -->
+      <div class="card" id="q2">
+        <p class="q-label">2. ¿Qué tan probable es que la recomiendes a un colega? <span class="req">*</span></p>
+        <div class="scale nps" id="nps" data-value="">
+          <button type="button" data-val="0">0</button>
+          <button type="button" data-val="1">1</button>
+          <button type="button" data-val="2">2</button>
+          <button type="button" data-val="3">3</button>
+          <button type="button" data-val="4">4</button>
+          <button type="button" data-val="5">5</button>
+          <button type="button" data-val="6">6</button>
+          <button type="button" data-val="7">7</button>
+          <button type="button" data-val="8">8</button>
+          <button type="button" data-val="9">9</button>
+          <button type="button" data-val="10">10</button>
+        </div>
+        <div class="ends"><span>0 · Nada probable</span><span>10 · Muy probable</span></div>
+        <div class="err-msg">Selecciona una opción del 0 al 10.</div>
+      </div>
+
+      <!-- Q3 · Lo más útil (multi) -->
+      <div class="card" id="q3">
+        <p class="q-label">3. ¿Qué fue lo más útil? <span class="opt">(elige las que quieras)</span></p>
+        <div class="chips" id="masUtil">
+          <button type="button" data-val="Mentalidad AI-first">Mentalidad AI-first</button>
+          <button type="button" data-val="Prompting">Prompting</button>
+          <button type="button" data-val="Projects, Skills y memoria">Projects, Skills y memoria</button>
+          <button type="button" data-val="Cowork">Cowork</button>
+          <button type="button" data-val="Design">Design</button>
+          <button type="button" data-val="Code">Code</button>
+          <button type="button" data-val="Schedule Tasks">Schedule Tasks</button>
+        </div>
+      </div>
+
+      <!-- Q4 · Mejorar (texto largo, opcional) -->
+      <div class="card" id="q4">
+        <p class="q-label">4. ¿Qué mejorarías o qué te faltó? <span class="opt">(opcional)</span></p>
+        <textarea id="mejorar" placeholder="Escribe aquí lo que se te ocurra..."></textarea>
+      </div>
+
+      <!-- Q5 · Frase (texto corto, opcional) -->
+      <div class="card" id="q5">
+        <p class="q-label">5. Una frase sobre tu experiencia que podamos compartir <span class="opt">(opcional)</span></p>
+        <input type="text" id="frase" placeholder="Ej: Salí con ideas que aplico desde hoy.">
+      </div>
+
+      <!-- Q6 · Próximo tema (texto corto, opcional) -->
+      <div class="card" id="q6">
+        <p class="q-label">6. ¿Sobre qué tema te gustaría la próxima sesión? <span class="opt">(opcional)</span></p>
+        <input type="text" id="proximoTema" placeholder="Ej: Agentes de IA para tu trabajo.">
+      </div>
+
+      <!-- Correo (obligatorio) -->
+      <div class="card" id="qCorreo">
+        <p class="q-label">Tu correo <span class="req">*</span></p>
+        <p class="q-help">Para enviarte tu certificado.</p>
+        <input type="email" id="correo" inputmode="email" autocomplete="email" placeholder="tucorreo@ejemplo.com">
+        <div class="err-msg">Ingresa un correo válido para recibir tu certificado.</div>
+      </div>
+
+      <button type="submit" class="submit" id="submitBtn">Enviar respuestas</button>
+      <div class="form-error" id="formError"></div>
+      <div class="foot">MyWorkIn · Full Day: Claude e IA para el trabajo</div>
+    </form>
+  </div>
+
+  <!-- ===== THANK YOU ===== -->
+  <div class="thanks" id="thanks">
+    <div class="emoji">🚀</div>
+    <h2>¡Gracias!</h2>
+    <p>Tu certificado llegará a tu correo 🚀</p>
+  </div>
+
+</div>
+
+<script>
+  // ==========================================================
+  //  PEGA AQUÍ LA URL DE TU APPS SCRIPT (Implementar > Aplicación web)
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxquuUBjX0QiCIBBt4Lf0zrcOClPzX7jgvOrF_6hWUh29fC_fbgLxwgv78sXUhohllDsQ/exec";
+  // ==========================================================
+
+  (function () {
+    const form       = document.getElementById('survey');
+    const emailEl    = document.getElementById('correo');
+    const submitBtn  = document.getElementById('submitBtn');
+    const formError  = document.getElementById('formError');
+
+    // --- Single-choice scales (satisfacción, nps) ---
+    function initScale(id) {
+      const box = document.getElementById(id);
+      box.querySelectorAll('button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          box.querySelectorAll('button').forEach(function (b) { b.classList.remove('sel'); });
+          btn.classList.add('sel');
+          box.dataset.value = btn.dataset.val;
+          box.closest('.card').classList.remove('invalid');
+        });
+      });
+    }
+    initScale('satisfaccion');
+    initScale('nps');
+
+    // --- Multi-select chips (lo más útil) ---
+    document.querySelectorAll('#masUtil button').forEach(function (btn) {
+      btn.addEventListener('click', function () { btn.classList.toggle('sel'); });
+    });
+
+    // Clear email error as the user types
+    emailEl.addEventListener('input', function () {
+      emailEl.closest('.card').classList.remove('invalid');
+    });
+
+    // --- Submit ---
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      formError.style.display = 'none';
+
+      const satBox = document.getElementById('satisfaccion');
+      const npsBox = document.getElementById('nps');
+      const sat    = satBox.dataset.value;
+      const nps    = npsBox.dataset.value;
+      const correo = emailEl.value.trim();
+      const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      let ok = true;
+      if (sat === '') { satBox.closest('.card').classList.add('invalid'); ok = false; }
+      if (nps === '') { npsBox.closest('.card').classList.add('invalid'); ok = false; }
+      if (!emailRe.test(correo)) { emailEl.closest('.card').classList.add('invalid'); ok = false; }
+
+      if (!ok) {
+        formError.textContent = 'Revisa las preguntas marcadas en rojo.';
+        formError.style.display = 'block';
+        const firstInvalid = document.querySelector('.card.invalid');
+        if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const masUtil = Array.prototype.slice
+        .call(document.querySelectorAll('#masUtil button.sel'))
+        .map(function (b) { return b.dataset.val; });
+
+      const payload = {
+        satisfaccion: Number(sat),
+        nps:          Number(nps),
+        masUtil:      masUtil,
+        mejorar:      document.getElementById('mejorar').value.trim(),
+        frase:        document.getElementById('frase').value.trim(),
+        proximoTema:  document.getElementById('proximoTema').value.trim(),
+        correo:       correo
+      };
+
+      if (!/^https?:\/\//.test(SCRIPT_URL)) {
+        formError.textContent = 'Falta configurar SCRIPT_URL: pega la URL /exec de tu Apps Script al inicio del archivo.';
+        formError.style.display = 'block';
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Enviando...';
+
+      fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      })
+      .then(function () { showThanks(); })
+      .catch(function () {
+        // no-cors resolves on success; a reject means a real network problem
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Enviar respuestas';
+        formError.textContent = 'Hubo un problema al enviar. Revisa tu conexión e inténtalo de nuevo.';
+        formError.style.display = 'block';
+      });
+    });
+
+    function showThanks() {
+      document.getElementById('formView').style.display = 'none';
+      document.getElementById('thanks').classList.add('show');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  })();
+</script>
+</body>
+</html>
